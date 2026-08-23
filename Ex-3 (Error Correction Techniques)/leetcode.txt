@@ -1,0 +1,48 @@
+Easy:
+
+leetcode no.:461 (Hamming Distance)
+
+int hammingDistance(int x, int y) {
+    int diff = x ^ y;
+    int distance = 0;
+    while (diff > 0) {
+        diff &= (diff - 1); 
+        distance++;
+    }
+    
+    return distance;
+}
+
+leetcode no.:717 (1-bit and 2-bit characters)
+
+bool isOneBitCharacter(int* bits, int bitsSize) {
+    int i = 0;
+    while (i < bitsSize - 1) {
+        if (bits[i] == 1) {
+            i += 2;
+        } else {
+            i += 1;
+        }
+    }
+    return i == bitsSize - 1;
+}
+
+Medium:
+
+leetcode no.:477 (Total Hamming Distance)
+
+int totalHammingDistance(int* nums, int numsSize) {
+    int total_distance = 0;
+    
+    for (int i = 0; i < 32; i++) {
+        int set_count = 0;
+        for (int j = 0; j < numsSize; j++) {
+            if ((nums[j] >> i) & 1) {
+                set_count++;
+            }
+        }
+        total_distance += set_count * (numsSize - set_count);
+    }
+    
+    return total_distance;
+}

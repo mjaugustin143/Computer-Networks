@@ -1,0 +1,112 @@
+Easy:
+
+leetcode no.:67 (Add Binary)
+
+char* addBinary(char* a, char* b) {
+    int lenA = strlen(a);
+    int lenB = strlen(b);
+    
+    int maxLen = (lenA > lenB ? lenA : lenB) + 1;
+    char* result = (char*)malloc((maxLen + 1) * sizeof(char));
+    
+    int i = lenA - 1;
+    int j = lenB - 1;
+    int carry = 0;
+    int k = 0;
+
+    while (i >= 0 || j >= 0 || carry) {
+        int sum = carry;
+        
+        if (i >= 0) {
+            sum += a[i] - '0';
+            i--;
+        }
+        if (j >= 0) {
+            sum += b[j] - '0';
+            j--;
+        }
+
+        result[k++] = (sum % 2) + '0';
+        carry = sum / 2;
+    }
+
+    result[k] = '\0';
+
+    for (int start = 0, end = k - 1; start < end; start++, end--) {
+        char temp = result[start];
+        result[start] = result[end];
+        result[end] = temp;
+    }
+
+    return result;
+}
+
+leetcode no.:693 (Binary Number with Alternating Bits)
+
+bool hasAlternatingBits(int n) {
+    int index=0;
+    while(n!=0){
+        int d=n%2;
+        index++;
+        n=n/2;
+        int next=n%2;
+        if(d==next){
+            return false;
+        }
+    }
+    return true;
+}
+
+Medium:
+
+leetcode no.:898 (Bitwise ORs of Subarrays)
+
+
+int cmp(const void* a, const void* b) {
+    int x = *(const int*)a;
+    int y = *(const int*)b;
+    return (x > y) - (x < y);
+}
+
+int subarrayBitwiseORs(int* arr, int arrSize) {
+    if (arrSize == 0) return 0;
+
+    int* res = (int*)malloc(arrSize * 32 * sizeof(int));
+    int resSize = 0;
+
+    int cur[32];
+    int curSize = 0;
+
+    for (int i = 0; i < arrSize; i++) {
+        int x = arr[i];
+        int nextCur[32];
+        int nextSize = 0;
+
+        nextCur[nextSize++] = x;
+
+        for (int j = 0; j < curSize; j++) {
+            int val = cur[j] | x;
+            if (nextCur[nextSize - 1] != val) {
+                nextCur[nextSize++] = val;
+            }
+        }
+
+        curSize = nextSize;
+        for (int j = 0; j < curSize; j++) {
+            cur[j] = nextCur[j];
+            res[resSize++] = cur[j];
+        }
+    }
+
+    qsort(res, resSize, sizeof(int), cmp);
+
+    int uniqueCount = 0;
+    for (int i = 0; i < resSize; i++) {
+        if (i == 0 || res[i] != res[i - 1]) {
+            uniqueCount++;
+        }
+    }
+
+    free(res);
+    return uniqueCount;
+}

@@ -1,0 +1,89 @@
+Easy :
+
+leetcode no.:476 (Number findComplement) 
+
+int findComplement(int num) {
+    unsigned int mask = 1;
+    while (mask < num) {
+        mask = (mask << 1) | 1;
+    }
+    return num ^ mask;
+}
+
+leetcode no.:338 (Counting Bits) 
+
+int* countBits(int n, int* returnSize) {
+    int* ans=(int*)malloc((n+1)*sizeof(int));
+    *returnSize = n + 1;
+    ans[0]=0;
+    for(int i=1;i<=n;i++){
+        ans[i]=ans[i&(i-1)]+1;
+    }
+    return ans;
+}
+
+leetcode no.:421 (Maximum XOR of two numbers in a array)
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX_NODES 200000 * 32
+
+int trie[MAX_NODES][2];
+int nodeCount;
+
+void clearTrie() {
+    trie[0][0] = 0;
+    trie[0][1] = 0;
+    nodeCount = 1;
+}
+
+void insert(int num) {
+    int curr = 0;
+    for (int i = 30; i >= 0; i--) {
+        int bit = (num >> i) & 1;
+        if (!trie[curr][bit]) {
+            trie[nodeCount][0] = 0;
+            trie[nodeCount][1] = 0;
+            trie[curr][bit] = nodeCount++;
+        }
+        curr = trie[curr][bit];
+    }
+}
+
+int getMaxXOR(int num) {
+    int curr = 0;
+    int maxXor = 0;
+    for (int i = 30; i >= 0; i--) {
+        int bit = (num >> i) & 1;
+        int oppositeBit = 1 - bit;
+        
+        if (trie[curr][oppositeBit]) {
+            maxXor |= (1 << i);
+            curr = trie[curr][oppositeBit];
+        } else {
+            curr = trie[curr][bit];
+        }
+    }
+    return maxXor;
+}
+
+int findMaximumXOR(int* nums, int numsSize) {
+    if (numsSize < 2) return 0;
+
+    clearTrie();
+
+    for (int i = 0; i < numsSize; i++) {
+        insert(nums[i]);
+    }
+
+    int maxResult = 0;
+    for (int i = 0; i < numsSize; i++) {
+        int currentMax = getMaxXOR(nums[i]);
+        if (currentMax > maxResult) {
+            maxResult = currentMax;
+        }
+    }
+
+    return maxResult;
+}
