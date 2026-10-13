@@ -1,0 +1,208 @@
+Medium(Hackerrank):
+
+Min Max Riddle 
+
+#include <assert.h>
+#include <limits.h>
+#include <math.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+char* readline();
+char** split_string(char*);
+
+long* riddle(int arr_count, long* arr, int* result_count) {
+    long* result = (long*)malloc(arr_count * sizeof(long));
+    *result_count = arr_count;
+
+    int* left = (int*)malloc(arr_count * sizeof(int));
+    int* right = (int*)malloc(arr_count * sizeof(int));
+    int* stack = (int*)malloc(arr_count * sizeof(int));
+    int top = -1;
+
+    for (int i = 0; i < arr_count; i++) {
+        while (top >= 0 && arr[stack[top]] >= arr[i]) {
+            top--;
+        }
+        left[i] = (top == -1) ? -1 : stack[top];
+        stack[++top] = i;
+    }
+
+    top = -1;
+    for (int i = arr_count - 1; i >= 0; i--) {
+        while (top >= 0 && arr[stack[top]] >= arr[i]) {
+            top--;
+        }
+        right[i] = (top == -1) ? arr_count : stack[top];
+        stack[++top] = i;
+    }
+
+    long* ans = (long*)calloc((arr_count + 1), sizeof(long));
+
+    for (int i = 0; i < arr_count; i++) {
+        int len = right[i] - left[i] - 1;
+        if (arr[i] > ans[len]) {
+            ans[len] = arr[i];
+        }
+    }
+
+    for (int i = arr_count - 1; i >= 1; i--) {
+        if (ans[i + 1] > ans[i]) {
+            ans[i] = ans[i + 1];
+        }
+    }
+
+    for (int i = 0; i < arr_count; i++) {
+        result[i] = ans[i + 1];
+    }
+
+    free(left);
+    free(right);
+    free(stack);
+    free(ans);
+
+    return result;
+}
+
+int main()
+{
+    FILE* fptr = fopen(getenv("OUTPUT_PATH"), "w");
+
+    char* n_endptr;
+    char* n_str = readline();
+    int n = strtol(n_str, &n_endptr, 10);
+
+    if (n_endptr == n_str || *n_endptr != '\0') { exit(EXIT_FAILURE); }
+
+    char** arr_temp = split_string(readline());
+
+    long* arr = malloc(n * sizeof(long));
+
+    for (int i = 0; i < n; i++) {
+        char* arr_item_endptr;
+        char* arr_item_str = *(arr_temp + i);
+        long arr_item = strtol(arr_item_str, &arr_item_endptr, 10);
+
+        if (arr_item_endptr == arr_item_str || *arr_item_endptr != '\0') { exit(EXIT_FAILURE); }
+
+        *(arr + i) = arr_item;
+    }
+
+    int arr_count = n;
+
+    int res_count;
+    long* res = riddle(arr_count, arr, &res_count);
+
+    for (int i = 0; i < res_count; i++) {
+        fprintf(fptr, "%ld", *(res + i));
+
+        if (i != res_count - 1) {
+            fprintf(fptr, " ");
+        }
+    }
+
+    fprintf(fptr, "\n");
+
+    fclose(fptr);
+
+    return 0;
+}
+
+char* readline() {
+    size_t alloc_length = 1024;
+    size_t data_length = 0;
+    char* data = malloc(alloc_length);
+
+    while (true) {
+        char* cursor = data + data_length;
+        char* line = fgets(cursor, alloc_length - data_length, stdin);
+
+        if (!line) {
+            break;
+        }
+
+        data_length += strlen(cursor);
+
+        if (data_length < alloc_length - 1 || data[data_length - 1] == '\n') {
+            break;
+        }
+
+        alloc_length <<= 1;
+
+        data = realloc(data, alloc_length);
+
+        if (!line) {
+            break;
+        }
+    }
+
+    if (data[data_length - 1] == '\n') {
+        data[data_length - 1] = '\0';
+
+        data = realloc(data, data_length);
+    } else {
+        data = realloc(data, data_length + 1);
+
+        data[data_length] = '\0';
+    }
+
+    return data;
+}
+
+char** split_string(char* str) {
+    char** splits = NULL;
+    char* token = strtok(str, " ");
+
+    int spaces = 0;
+
+    while (token) {
+        splits = realloc(splits, sizeof(char*) * ++spaces);
+
+        if (!splits) {
+            return splits;
+        }
+
+        splits[spaces - 1] = token;
+
+        token = strtok(NULL, " ");
+    }
+
+    return splits;
+}
+
+
+Hard(Leetcode) :
+
+239. sliding window maximum
+
+int* maxSlidingWindow(int* nums, int numsSize, int k, int* returnSize) {
+    if (numsSize == 0 || k == 0) {
+        *returnSize = 0;
+        return NULL;
+    }
+    int resSize = numsSize - k + 1;
+    int* result = (int*)malloc(resSize * sizeof(int));
+    *returnSize = resSize;
+    int* deque = (int*)malloc(numsSize * sizeof(int));
+    int head = 0; 
+    int tail = 0; 
+    int resIdx = 0;
+    for (int i = 0; i < numsSize; i++) {
+        while (tail > head && nums[deque[tail - 1]] <= nums[i]) {
+            tail--;
+        }
+        deque[tail++] = i;
+        if (deque[head] <= i - k) {
+            head++;
+        }   
+        if (i >= k - 1) {
+            result[resIdx++] = nums[deque[head]];
+        }
+    }
+    free(deque);
+    return result;
+}
